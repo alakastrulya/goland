@@ -1,0 +1,13 @@
+:root {
+  --primary-white: #ffffff;
+  --secondary-white: #f8f9fa;
+  --primary-purple: #6f42c1;
+  --secondary-purple: #8b5cf6;
+  --light-purple: #e2dcf7;
+  --accent-lilac: #a78bfa;
+  --text-dark: #2d3748;
+  --text-light: #718096;
+  --border-color: #e2e8f0;
+  --success-color: #10b981;
+  --danger-color: #ef4444;
+}

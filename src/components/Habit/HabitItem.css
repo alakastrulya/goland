@@ -1,0 +1,136 @@
+.habit-item {
+  background: var(--primary-white);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+  transition: box-shadow 0.3s ease;
+}
+
+.habit-item:hover {
+  box-shadow: 0 4px 12px rgba(111, 66, 193, 0.1);
+}
+
+.habit-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.habit-info {
+  flex: 1;
+}
+
+.habit-title {
+  margin: 0 0 0.5rem 0;
+  color: var(--text-dark);
+  font-size: 1.1rem;
+  font-family: monospace;
+}
+
+.habit-meta {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+  font-family: monospace;
+}
+
+.habit-category {
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  color: white;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.habit-frequency {
+  color: var(--text-light);
+  font-size: 0.9rem;
+}
+
+.habit-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.habit-description {
+  color: var(--text-light);
+  margin-bottom: 1rem;
+  line-height: 1.5;
+  font-family: monospace;
+}
+
+.habit-progress {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.progress-bar {
+  flex: 1;
+  height: 8px;
+  background-color: var(--border-color);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background-color: var(--primary-purple);
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.progress-text {
+  font-size: 0.9rem;
+  color: var(--text-light);
+  min-width: 60px;
+}
+
+.expand-btn {
+  background: none;
+  border: none;
+  color: var(--primary-purple);
+  cursor: pointer;
+  font-size: 0.9rem;
+  padding: 0;
+  text-decoration: underline;
+  font-family: monospace;
+}
+
+.expand-btn:hover {
+  color: var(--secondary-purple);
+}
+
+.habit-details {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.habit-details h5 {
+  margin: 0 0 0.5rem 0;
+  color: var(--text-dark);
+}
+
+.habit-details ul {
+  margin: 0;
+  padding-left: 1.5rem;
+  color: var(--text-light);
+}
+
+@media (max-width: 768px) {
+  .habit-header {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .habit-actions {
+    align-self: stretch;
+    justify-content: space-between;
+  }
+}
