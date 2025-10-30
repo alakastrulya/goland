@@ -1,39 +1,12 @@
-import React from 'react';
+"use client"
+import "./Button.css"
 
-const Button = ({ 
-  children, 
-  variant = 'primary', 
-  size = 'medium',
-  disabled = false,
-  onClick,
-  type = 'button',
-  className = ''
-}) => {
-  const baseClasses = 'btn';
-  const variantClasses = {
-    primary: 'btn-primary',
-    secondary: 'btn-secondary',
-    success: 'btn-success',
-    danger: 'btn-danger'
-  };
-  const sizeClasses = {
-    small: 'btn-sm',
-    medium: '',
-    large: 'btn-lg'
-  };
-
-  const classes = `${baseClasses} ${variantClasses[variant]} ${sizeClasses[size]} ${className}`;
-
+const Button = ({ children, onClick, variant = "primary", type = "button", disabled = false, className = "" }) => {
   return (
-    <button
-      type={type}
-      className={classes}
-      disabled={disabled}
-      onClick={onClick}
-    >
+    <button type={type} onClick={onClick} disabled={disabled} className={`btn btn-${variant} ${className}`}>
       {children}
     </button>
-  );
-};
+  )
+}
 
-export default Button;
+export default Button

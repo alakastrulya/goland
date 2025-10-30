@@ -1,14 +1,14 @@
-// src/pages/Login.jsx
 "use client";
+import './Login.css'; 
 
 import { useState } from "react";
-import LoginModal from "../components/LoginModal";
+import LoginModal from "../../components/modals/LoginModal";
 
 const Login = () => {
   const [isOpen] = useState(true);
 
   return (
-    <div>
+    <div className="login-page">
       <LoginModal isOpen={isOpen} onClose={() => {}} />
     </div>
   );

@@ -1,7 +1,7 @@
 "use client"
 import { useDispatch, useSelector } from "react-redux"
 import { useNavigate } from "react-router-dom"
-import { logoutUser } from "../../redux/store/authSlice"
+import { logoutUser } from "../../redux/features/authSlice"
 import Button from "../UI/Button"
 import "./Header.css"
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import HabitList from '../components/Habit/HabitList';
+import HabitList from '../../components/Habit/HabitList';
 
 const Habits = () => {
   return (

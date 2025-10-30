@@ -1,172 +1,109 @@
-import React, { useState, useEffect } from 'react';
-import HabitItem from './HabitItem';
-import HabitForm from './HabitForm';
-import Button from '../UI/Button';
-import LoadingSpinner from '../UI/LoadingSpinner';
-import { habitAPI } from '../../services/api';
-import './HabitList.css';
+"use client"
+
+import { useState, useEffect } from "react"
+import HabitItem from "./HabitItem"
+import HabitForm from "./HabitForm"
+import Button from "../UI/Button"
+import LoadingSpinner from "../UI/LoadingSpinner"
+import { habitAPI } from "../../services/api"
+import "./HabitList.css"
 
 const HabitList = () => {
-  const [habits, setHabits] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [showForm, setShowForm] = useState(false);
-  const [editingHabit, setEditingHabit] = useState(null);
+  const [habits, setHabits] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+  const [showForm, setShowForm] = useState(false)
+  const [editingHabit, setEditingHabit] = useState(null)
 
-  // Загрузка привычек с бэкенда
   const loadHabits = async () => {
     try {
-      setLoading(true);
-      // В реальном приложении здесь будет вызов API
-      // const response = await habitAPI.getAll();
-      // setHabits(response.data);
-      
-      // Заглушка для демонстрации
-      setTimeout(() => {
-        const mockHabits = [
-          {
-            id: 1,
-            title: 'Morning exercises',
-            description: '15 minutes of exercise every morning',
-            frequency: 'daily',
-            target: 7,
-            category: 'health',
-            completions: [
-              { date: '2025-01-15' },
-              { date: '2025-01-16' },
-              { date: '2025-01-17' }
-            ]
-          },
-          {
-            id: 2,
-            title: 'Reading a book',
-            description: 'Read for 30 minutes before going to bed',
-            frequency: 'daily',
-            target: 7,
-            category: 'education',
-            completions: [
-              { date: '2025-01-16' },
-              { date: '2025-01-17' }
-            ]
-          }
-        ];
-        setHabits(mockHabits);
-        setLoading(false);
-      }, 1000);
+      setLoading(true)
+      const response = await habitAPI.getAll()
+      setHabits(response.data)
+      setError(null)
+      setLoading(false)
     } catch (err) {
-      setError('Error loading habits');
-      setLoading(false);
+      setError("Error loading habits")
+      setLoading(false)
+      console.error("Load habits error:", err)
     }
-  };
+  }
 
   useEffect(() => {
-    loadHabits();
-  }, []);
+    loadHabits()
+  }, [])
 
-  // Создание новой привычки
   const handleCreateHabit = async (habitData) => {
     try {
-      // В реальном приложении:
-      // const response = await habitAPI.create(habitData);
-      // setHabits(prev => [...prev, response.data]);
-      
-      const newHabit = {
-        id: Date.now(),
-        ...habitData,
-        completions: []
-      };
-      setHabits(prev => [...prev, newHabit]);
-      setShowForm(false);
+      const response = await habitAPI.create(habitData)
+      setHabits((prev) => [...prev, response.data])
+      setShowForm(false)
+      setError(null)
     } catch (err) {
-      setError('Error when creating a habit');
+      setError("Error when creating a habit")
+      console.error("Create habit error:", err)
     }
-  };
+  }
 
-  // Обновление привычки
   const handleUpdateHabit = async (id, habitData) => {
     try {
-      // В реальном приложении:
-      // await habitAPI.update(id, habitData);
-      
-      setHabits(prev => prev.map(habit => 
-        habit.id === id ? { ...habit, ...habitData } : habit
-      ));
-      setEditingHabit(null);
+      const response = await habitAPI.update(id, habitData)
+      setHabits((prev) => prev.map((habit) => (habit.id === id ? response.data : habit)))
+      setEditingHabit(null)
+      setError(null)
+      await loadHabits()
     } catch (err) {
-      setError('Error updating a habit');
+      setError("Error updating a habit")
+      console.error("Update habit error:", err)
     }
-  };
+  }
 
-  // Удаление привычки
   const handleDeleteHabit = async (id) => {
-    if (!window.confirm('Are you sure you want to remove this habit?')) {
-      return;
+    if (!window.confirm("Are you sure you want to remove this habit?")) {
+      return
     }
 
     try {
-      // В реальном приложении:
-      // await habitAPI.delete(id);
-      
-      setHabits(prev => prev.filter(habit => habit.id !== id));
+      await habitAPI.delete(id)
+      setHabits((prev) => prev.filter((habit) => habit.id !== id))
+      setError(null)
     } catch (err) {
-      setError('Error when deleting a habit');
+      setError("Error when deleting a habit")
+      console.error("Delete habit error:", err)
     }
-  };
+  }
 
-  // Отметка выполнения привычки
   const handleToggleComplete = async (id) => {
     try {
-      const today = new Date().toISOString().split('T')[0];
-      
-      // В реальном приложении:
-      // await habitAPI.markCompleted(id, today);
-      
-      setHabits(prev => prev.map(habit => {
-        if (habit.id === id) {
-          const isAlreadyCompleted = habit.completions.some(
-            c => c.date === today
-          );
-          
-          if (isAlreadyCompleted) {
-            return {
-              ...habit,
-              completions: habit.completions.filter(c => c.date !== today)
-            };
-          } else {
-            return {
-              ...habit,
-              completions: [...habit.completions, { date: today }]
-            };
-          }
-        }
-        return habit;
-      }));
+      const today = new Date().toISOString().split("T")[0]
+      await habitAPI.markCompleted(id, today)
+
+      await loadHabits()
+      setError(null)
     } catch (err) {
-      setError('Error when marking progress');
+      setError("Error when marking progress")
+      console.error("Toggle complete error:", err)
     }
-  };
+  }
 
   if (loading) {
-    return <LoadingSpinner />;
+    return <LoadingSpinner />
   }
 
   if (error) {
     return (
-      <div className="error-message">
-        <p>{error}</p>
+      <div className="error-container">
+        <p className="error-message">{error}</p>
         <Button onClick={loadHabits}>Try again</Button>
       </div>
-    );
+    )
   }
 
   return (
-    <div className="habit-list">
+    <div className="habit-list-container">
       <div className="habit-list-header">
-        <h2>My habits</h2>
-        <Button 
-          variant="primary" 
-          onClick={() => setShowForm(true)}
-        >
+        <h2 className="habit-list-title">My habits</h2>
+        <Button variant="primary" onClick={() => setShowForm(true)}>
           + A new habit
         </Button>
       </div>
@@ -174,34 +111,26 @@ const HabitList = () => {
       <div className="habits-grid">
         {habits.length === 0 ? (
           <div className="empty-state">
-            <h3>You don't have any habits yet.</h3>
+            <p>You don't have any habits yet.</p>
             <p>Create your first habit to start tracking your progress!</p>
-            <Button 
-              variant="primary" 
-              onClick={() => setShowForm(true)}
-            >
+            <Button variant="primary" onClick={() => setShowForm(true)}>
               Create your first habit
             </Button>
           </div>
         ) : (
-          habits.map(habit => (
+          habits.map((habit) => (
             <HabitItem
               key={habit.id}
               habit={habit}
-              onEdit={setEditingHabit}
-              onDelete={handleDeleteHabit}
-              onToggleComplete={handleToggleComplete}
+              onToggleComplete={() => handleToggleComplete(habit.id)}
+              onEdit={() => setEditingHabit(habit)}
+              onDelete={() => handleDeleteHabit(habit.id)}
             />
           ))
         )}
       </div>
 
-      {showForm && (
-        <HabitForm
-          onSubmit={handleCreateHabit}
-          onCancel={() => setShowForm(false)}
-        />
-      )}
+      {showForm && <HabitForm onSubmit={handleCreateHabit} onCancel={() => setShowForm(false)} />}
 
       {editingHabit && (
         <HabitForm
@@ -212,7 +141,7 @@ const HabitList = () => {
         />
       )}
     </div>
-  );
-};
+  )
+}
 
-export default HabitList;
+export default HabitList
