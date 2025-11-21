@@ -128,7 +128,7 @@
     flex-direction: column;
     gap: 1rem;
   }
-  
+
   .habit-actions {
     align-self: stretch;
     justify-content: space-between;

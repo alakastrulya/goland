@@ -4,6 +4,8 @@
   border-radius: 20px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
   font-family: monospace;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
 .admin-users-page h1 {
@@ -11,6 +13,7 @@
   text-align: center;
   margin-bottom: 1rem;
   font-size: 35px;
+  font-weight: 600;
 }
 
 .user-table {
@@ -24,39 +27,86 @@
 
 .user-table th,
 .user-table td {
-  padding: 1rem;
+  padding: 1rem 1.5rem;
   text-align: left;
   border-bottom: 1px solid var(--border-color);
+  vertical-align: middle;
 }
 
 .user-table th {
   background-color: #f3f0ff;
   color: var(--text-dark);
+  font-weight: 600;
 }
 
 .user-table tr:hover {
   background-color: #f8f6ff;
+  transition: background 0.2s ease;
 }
 
-.role-select {
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
-  padding: 0.4rem;
-  font-family: monospace;
+/* Бейджи ролей */
+.role-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
 }
 
+.role-badge.admin {
+  background: #d4edda;
+  color: #155724;
+}
+
+.role-badge.user {
+  background: #d1ecf1;
+  color: #0c5460;
+}
+
+/* Кнопка удаления */
 .delete-button {
   background-color: #cf655a;
   color: white;
   border: none;
-  padding: 0.4rem 1rem;
+  padding: 0.5rem 1rem;
   border-radius: 8px;
   cursor: pointer;
   font-family: monospace;
+  font-size: 0.9rem;
   transition: all 0.3s;
-  margin-left: 7px;
 }
 
 .delete-button:hover {
   background-color: #c0392b;
+  transform: translateY(-1px);
+}
+
+/* Изменить роль */
+.promote-button {
+  background-color: #155724;
+  color: white;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-right: 8px;
+}
+
+.promote-button:hover {
+  background-color: #11461d;
+}
+
+
+/* Состояния */
+.loading,
+.error,
+.empty-cell {
+  text-align: center;
+  padding: 2rem;
+  color: #9ca3af;
+  font-style: italic;
+}
+
+.error {
+  color: #dc3545;
 }

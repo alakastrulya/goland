@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { useDispatch, useSelector } from "react-redux"
 import { registerUser, clearMessages } from "../../redux/features/authSlice"
 import { useNavigate } from "react-router-dom"
+import { initializeCsrf } from "../../services/api" // Добавьте этот импорт
 
 const RegisterModal = ({ isOpen, onClose }) => {
   const [username, setUsername] = useState("")
@@ -17,7 +18,11 @@ const RegisterModal = ({ isOpen, onClose }) => {
   const navigate = useNavigate()
   const { loading, error, success } = useSelector((state) => state.auth)
 
+  // Инициализируем CSRF при загрузке компонента
   useEffect(() => {
+    initializeCsrf().then(() => {
+      console.log("CSRF token initialized for register")
+    })
     dispatch(clearMessages())
     return () => dispatch(clearMessages())
   }, [dispatch])
@@ -30,7 +35,7 @@ const RegisterModal = ({ isOpen, onClose }) => {
     }
   }, [success, navigate])
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     if (password !== confirmPassword) {
       setPasswordMismatch(true)
@@ -38,7 +43,17 @@ const RegisterModal = ({ isOpen, onClose }) => {
     }
     setPasswordMismatch(false)
     dispatch(clearMessages())
-    dispatch(registerUser({ username, email, password, birth_date: birthDate }))
+    
+    try {
+      // Дополнительно убеждаемся, что CSRF токен получен
+      await initializeCsrf()
+      console.log("CSRF token confirmed before register")
+      
+      dispatch(registerUser({ username, email, password, birth_date: birthDate }))
+    } catch (csrfError) {
+      console.error("CSRF initialization failed:", csrfError)
+      dispatch(clearMessages())
+    }
   }
 
   if (!isOpen) return null
@@ -47,6 +62,7 @@ const RegisterModal = ({ isOpen, onClose }) => {
     <div className="register-modal">
       <h2>Register</h2>
       <form onSubmit={handleSubmit}>
+        {/* Остальной код остается без изменений */}
         <div>
           <label>Username</label>
           <input

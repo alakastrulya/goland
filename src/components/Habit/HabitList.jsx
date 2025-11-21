@@ -1,88 +1,59 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { useDispatch, useSelector } from "react-redux"
 import HabitItem from "./HabitItem"
 import HabitForm from "./HabitForm"
 import Button from "../UI/Button"
 import LoadingSpinner from "../UI/LoadingSpinner"
-import { habitAPI } from "../../services/api"
+import { fetchHabits, createHabit, updateHabit, deleteHabit, markHabitComplete } from "../../redux/features/habitsSlice"
 import "./HabitList.css"
 
 const HabitList = () => {
-  const [habits, setHabits] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const dispatch = useDispatch()
+  const { habits, loading, error } = useSelector((state) => state.habits)
   const [showForm, setShowForm] = useState(false)
   const [editingHabit, setEditingHabit] = useState(null)
 
-  const loadHabits = async () => {
-    try {
-      setLoading(true)
-      const response = await habitAPI.getAll()
-      setHabits(response.data)
-      setError(null)
-      setLoading(false)
-    } catch (err) {
-      setError("Error loading habits")
-      setLoading(false)
-      console.error("Load habits error:", err)
-    }
-  }
-
   useEffect(() => {
-    loadHabits()
-  }, [])
+    dispatch(fetchHabits())
+  }, [dispatch])
 
   const handleCreateHabit = async (habitData) => {
     try {
-      const response = await habitAPI.create(habitData)
-      setHabits((prev) => [...prev, response.data])
+      await dispatch(createHabit(habitData)).unwrap()
       setShowForm(false)
-      setError(null)
     } catch (err) {
-      setError("Error when creating a habit")
-      console.error("Create habit error:", err)
+      console.error("Error creating habit:", err)
     }
   }
 
-  const handleUpdateHabit = async (id, habitData) => {
-    try {
-      const response = await habitAPI.update(id, habitData)
-      setHabits((prev) => prev.map((habit) => (habit.id === id ? response.data : habit)))
-      setEditingHabit(null)
-      setError(null)
-      await loadHabits()
-    } catch (err) {
-      setError("Error updating a habit")
-      console.error("Update habit error:", err)
-    }
+const handleUpdateHabit = async (id, habitData) => {
+  try {
+    await dispatch(updateHabit({ id, habitData })).unwrap() // ← habitData, а не data
+    setEditingHabit(null)
+  } catch (err) {
+    console.error("Error updating habit:", err)
   }
-
+}
   const handleDeleteHabit = async (id) => {
     if (!window.confirm("Are you sure you want to remove this habit?")) {
       return
     }
 
     try {
-      await habitAPI.delete(id)
-      setHabits((prev) => prev.filter((habit) => habit.id !== id))
-      setError(null)
+      await dispatch(deleteHabit(id)).unwrap()
     } catch (err) {
-      setError("Error when deleting a habit")
-      console.error("Delete habit error:", err)
+      console.error("Error deleting habit:", err)
     }
   }
 
   const handleToggleComplete = async (id) => {
     try {
       const today = new Date().toISOString().split("T")[0]
-      await habitAPI.markCompleted(id, today)
-
-      await loadHabits()
-      setError(null)
+      await dispatch(markHabitComplete({ id, date: today })).unwrap()
     } catch (err) {
-      setError("Error when marking progress")
-      console.error("Toggle complete error:", err)
+      console.error("Error marking habit:", err)
     }
   }
 
@@ -92,39 +63,35 @@ const HabitList = () => {
 
   if (error) {
     return (
-      <div className="error-container">
-        <p className="error-message">{error}</p>
-        <Button onClick={loadHabits}>Try again</Button>
+      <div className="error-message">
+        {error}
+        <Button onClick={() => dispatch(fetchHabits())}>Try again</Button>
       </div>
     )
   }
 
   return (
-    <div className="habit-list-container">
+    <div className="habit-list">
       <div className="habit-list-header">
-        <h2 className="habit-list-title">My habits</h2>
-        <Button variant="primary" onClick={() => setShowForm(true)}>
-          + A new habit
-        </Button>
+        <h2>My habits</h2>
+        <Button onClick={() => setShowForm(true)}>+ A new habit</Button>
       </div>
 
       <div className="habits-grid">
         {habits.length === 0 ? (
           <div className="empty-state">
-            <p>You don't have any habits yet.</p>
+            <h3>You don't have any habits yet.</h3>
             <p>Create your first habit to start tracking your progress!</p>
-            <Button variant="primary" onClick={() => setShowForm(true)}>
-              Create your first habit
-            </Button>
+            <Button onClick={() => setShowForm(true)}>Create your first habit</Button>
           </div>
         ) : (
           habits.map((habit) => (
             <HabitItem
-              key={habit.id}
+              key={`${habit.id}-${habit.logs?.length || 0}`}              
               habit={habit}
-              onToggleComplete={() => handleToggleComplete(habit.id)}
-              onEdit={() => setEditingHabit(habit)}
-              onDelete={() => handleDeleteHabit(habit.id)}
+              onEdit={setEditingHabit}
+              onDelete={handleDeleteHabit}
+              onToggleComplete={handleToggleComplete}
             />
           ))
         )}

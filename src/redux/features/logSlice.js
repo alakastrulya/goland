@@ -1,20 +1,46 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit"
+import { adminAPI } from "../../services/api"
+
+export const fetchLogs = createAsyncThunk("logs/fetchLogs", async (_, { rejectWithValue }) => {
+  try {
+    await new Promise(resolve => setTimeout(resolve, 500))
+    const response = await adminAPI.getLogs()
+    return response.data
+  } catch (error) {
+    return rejectWithValue(error.response?.data?.error || "Failed to fetch logs")
+  }
+})
 
 const initialState = {
-  logs: [
-    { id: 1, username: "admin", action: "Deleted user1", meta: "IP: 127.0.0.1", timestamp: new Date().toISOString() },
-    { id: 2, username: "user1", action: "Created habit", meta: "-", timestamp: new Date().toISOString() },
-  ],
+  logs: [],
   loading: false,
-};
+  error: null,
+}
 
 const logSlice = createSlice({
   name: "logs",
   initialState,
   reducers: {
-    fetchLogs: (state) => state,
+    clearError: (state) => {
+      state.error = null
+    },
   },
-});
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchLogs.pending, (state) => {
+        state.loading = true
+        state.error = null
+      })
+      .addCase(fetchLogs.fulfilled, (state, action) => {
+        state.loading = false
+        state.logs = action.payload
+      })
+      .addCase(fetchLogs.rejected, (state, action) => {
+        state.loading = false
+        state.error = action.payload
+      })
+  },
+})
 
-export const { fetchLogs } = logSlice.actions;
-export default logSlice.reducer;
+export const { clearError } = logSlice.actions
+export default logSlice.reducer

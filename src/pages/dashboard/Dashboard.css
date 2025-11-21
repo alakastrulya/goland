@@ -2,19 +2,22 @@
   padding: 2rem;
   max-width: 1200px;
   margin: 0 auto;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 .dashboard-title {
-  font-size: 2rem;
-  font-weight: bold;
+  font-size: 2.5rem;
+  font-weight: 700;
   color: #6360db;
   margin-bottom: 0.5rem;
+  text-align: center;
 }
 
 .dashboard-subtitle {
-  font-size: 1rem;
+  font-size: 1.1rem;
   color: #6b7280;
-  margin-bottom: 2rem
+  margin-bottom: 2.5rem;
+  text-align: center;
 }
 
 .dashboard-stats {
@@ -23,9 +26,10 @@
 
 .dashboard-recent {
   background: white;
-  border-radius: 12px;
+  border-radius: 16px;
   padding: 2rem;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e5e7eb;
 }
 
 .recent-title {
@@ -33,6 +37,8 @@
   font-weight: 600;
   color: #1f2937;
   margin-bottom: 1.5rem;
+  border-bottom: 2px solid #6360db;
+  padding-bottom: 0.5rem;
 }
 
 .empty-message {
@@ -40,6 +46,7 @@
   text-align: center;
   padding: 2rem;
   font-style: italic;
+  font-size: 1rem;
 }
 
 .recent-list {
@@ -52,8 +59,13 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1rem;
+  padding: 1rem 0;
   border-bottom: 1px solid #e5e7eb;
+  transition: background 0.2s;
+}
+
+.recent-item:hover {
+  background: #f9fafb;
 }
 
 .recent-item:last-child {
@@ -63,11 +75,12 @@
 .recent-habit {
   font-weight: 500;
   color: #1f2937;
+  font-size: 1.1rem;
 }
 
 .recent-date {
   color: #6b7280;
-  font-size: 0.875rem;
+  font-size: 0.95rem;
 }
 
 .dashboard-loading {
@@ -78,72 +91,3 @@
   font-size: 1.25rem;
   color: #6b7280;
 }
-
-/* --- Admin Page --- */
-/* .admin-tabs {
-  display: flex;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-.admin-tab {
-  background: #222;
-  color: white;
-  border: 1px solid #444;
-  border-radius: 6px;
-  padding: 0.6rem 1.2rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.admin-tab.active {
-  background: #2ecc71;
-  color: white;
-  border-color: #2ecc71;
-}
-
-.admin-tab:hover {
-  background: #333;
-}
-
-.admin-section {
-  background: #1e1e1e;
-  border-radius: 10px;
-  padding: 1.5rem;
-}
-
-.admin-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 1rem;
-}
-
-.admin-table th,
-.admin-table td {
-  border-bottom: 1px solid #333;
-  padding: 0.75rem 1rem;
-  text-align: left;
-  color: #eee;
-}
-
-.admin-table th {
-  background: #2a2a2a;
-}
-
-.btn-table {
-  background: #3498db;
-  border: none;
-  color: white;
-  padding: 0.4rem 0.8rem;
-  border-radius: 4px;
-  margin-right: 0.5rem;
-  cursor: pointer;
-}
-
-.btn-table.btn-delete {
-  background: #e74c3c;
-}
-
-.btn-table:hover {
-  opacity: 0.9;
-} */

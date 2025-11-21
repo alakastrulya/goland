@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { useDispatch, useSelector } from "react-redux"
 import { loginUser, clearMessages } from "../../redux/features/authSlice"
 import { useNavigate } from "react-router-dom"
+import { initializeCsrf } from "../../services/api" // Добавьте этот импорт
 
 const LoginModal = ({ isOpen, onClose }) => {
   const [username, setUsername] = useState("")
@@ -13,9 +14,15 @@ const LoginModal = ({ isOpen, onClose }) => {
   const { loading, error, success, isAuthenticated } = useSelector((state) => state.auth)
 
   useEffect(() => {
+    // Инициализируем CSRF при открытии модалки
+    if (isOpen) {
+      initializeCsrf().then(() => {
+        console.log("CSRF initialized for login")
+      })
+    }
     dispatch(clearMessages())
     return () => dispatch(clearMessages())
-  }, [dispatch])
+  }, [dispatch, isOpen])
 
   useEffect(() => {
     if (success && isAuthenticated) {
@@ -24,12 +31,15 @@ const LoginModal = ({ isOpen, onClose }) => {
     }
   }, [success, isAuthenticated, navigate])
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     dispatch(clearMessages())
+    
+    // Гарантируем свежий CSRF токен перед отправкой
+    await initializeCsrf()
     dispatch(loginUser({ username, password }))
       .unwrap()
-      .then(() => console.log("Login fulfilled, navigating to /dashboard"))
+      .then(() => console.log("Login successful"))
       .catch((err) => console.warn("Login failed:", err))
   }
 

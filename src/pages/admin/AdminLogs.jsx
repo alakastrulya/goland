@@ -1,4 +1,3 @@
-// src/pages/admin/AdminLogs.jsx
 "use client"
 
 import { useEffect, useState } from "react"
@@ -8,17 +7,8 @@ import "./AdminLogs.css"
 
 const AdminLogs = () => {
   const dispatch = useDispatch()
-  // const { logs, loading } = useSelector((state) => state.logs)
-const [logs, setLogs] = useState([])
-
+  const { logs, loading } = useSelector((state) => state.logs)
   const [query, setQuery] = useState("")
-
-  
-  useEffect(() => {
-    const storedLogs = JSON.parse(localStorage.getItem("logs") || "[]")
-    setLogs(storedLogs)
-  }, [])
-
 
   useEffect(() => {
     dispatch(fetchLogs())
@@ -28,27 +18,6 @@ const [logs, setLogs] = useState([])
     l.username?.toLowerCase().includes(query.toLowerCase()) ||
     l.action?.toLowerCase().includes(query.toLowerCase())
   )
-
-  useEffect(() => {
-  const mockLogs = [
-    {
-      id: 1,
-      username: "Admin",
-      action: "Created new category",
-      meta: "127.0.0.1",
-      timestamp: Date.now(),
-    },
-    {
-      id: 2,
-      username: "User123",
-      action: "Updated habit",
-      meta: "192.168.0.5",
-      timestamp: Date.now() - 100000,
-    },
-  ]
-  localStorage.setItem("logs", JSON.stringify(mockLogs))
-}, [])
-
 
   return (
     <div className="admin-logs-page">
@@ -74,23 +43,26 @@ const [logs, setLogs] = useState([])
               <th>Timestamp</th>
             </tr>
           </thead>
-        <tbody>
-          {logs.length === 0 ? (
-            <tr><td colSpan="4">Loading...</td></tr>
-          ) : filtered.length === 0 ? (
-            <tr><td colSpan="4">No logs found</td></tr>
-          ) : (
-            filtered.map((l) => (
-              <tr key={l.id}>
-                <td>{l.username}</td>
-                <td>{l.action}</td>
-                <td>{l.meta || "-"}</td>
-                <td>{new Date(l.timestamp).toLocaleString()}</td>
+          <tbody>
+            {loading ? (
+              <tr>
+                <td colSpan="4" className="loading-cell">Loading...</td>
               </tr>
-            ))
-          )}
-        </tbody>
-
+            ) : filtered.length === 0 ? (
+              <tr>
+                <td colSpan="4" className="empty-cell">No logs found</td>
+              </tr>
+            ) : (
+              filtered.map((l) => (
+                <tr key={l.id}>
+                  <td>{l.username}</td>
+                  <td>{l.action}</td>
+                  <td>{l.meta || "—"}</td>
+                  <td>{new Date(l.timestamp).toLocaleString()}</td>
+                </tr>
+              ))
+            )}
+          </tbody>
         </table>
       </div>
     </div>

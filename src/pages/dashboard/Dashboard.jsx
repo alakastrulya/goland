@@ -1,47 +1,38 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { useDispatch, useSelector } from "react-redux"
+import { fetchHabits } from "../../redux/features/habitsSlice"
 import HabitStats from "../../components/Habit/HabitStats"
-import { habitAPI } from "../../services/api"
 import "./Dashboard.css"
 
 const Dashboard = () => {
-  const [habits, setHabits] = useState([])
+  const dispatch = useDispatch()
+  const { habits, loading } = useSelector((state) => state.habits)
   const [recentCompletions, setRecentCompletions] = useState([])
-  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    const loadData = async () => {
-      try {
-        const response = await habitAPI.getAll()
-        const habitsData = response.data
-        setHabits(habitsData)
+    dispatch(fetchHabits())
+  }, [dispatch])
 
-        // Extract recent completions
-        const completions = []
-        habitsData.forEach((habit) => {
-          if (habit.completions) {
-            habit.completions.forEach((completion) => {
-              completions.push({
-                habitTitle: habit.title,
-                date: completion.date,
-              })
+  useEffect(() => {
+    const completions = []
+    habits.forEach((habit) => {
+      if (habit.logs) {
+        habit.logs.forEach((log) => {
+          if (log.done) {
+            completions.push({
+              habitTitle: habit.title,
+              date: log.date,
             })
           }
         })
-
-        // Sort by date and take last 10
-        completions.sort((a, b) => new Date(b.date) - new Date(a.date))
-        setRecentCompletions(completions.slice(0, 10))
-        setLoading(false)
-      } catch (error) {
-        console.error("Error loading dashboard data:", error)
-        setLoading(false)
       }
-    }
+    })
 
-    loadData()
-  }, [])
+    completions.sort((a, b) => new Date(b.date) - new Date(a.date))
+    setRecentCompletions(completions.slice(0, 10))
+  }, [habits])
 
   if (loading) {
     return <div className="dashboard-loading">Loading...</div>
@@ -65,7 +56,9 @@ const Dashboard = () => {
             {recentCompletions.map((completion, index) => (
               <li key={index} className="recent-item">
                 <span className="recent-habit">{completion.habitTitle}</span>
-                <span className="recent-date">{new Date(completion.date).toLocaleDateString("ru-RU")}</span>
+                <span className="recent-date">
+                  {new Date(completion.date).toLocaleDateString("ru-RU")}
+                </span>
               </li>
             ))}
           </ul>

@@ -4,6 +4,8 @@
   border-radius: 20px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
   font-family: monospace;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
 .admin-logs-page h1 {
@@ -11,20 +13,24 @@
   text-align: center;
   margin-bottom: 1rem;
   font-size: 35px;
+  font-weight: 600;
 }
 
 .filter-bar {
   display: flex;
   gap: 1rem;
   margin-bottom: 1.5rem;
+  justify-content: center;
 }
 
-.filter-input,
-.filter-select {
-  padding: 0.6rem;
+.filter-input {
+  padding: 0.6rem 1rem;
   border-radius: 8px;
   border: 1px solid var(--border-color);
   font-family: monospace;
+  font-size: 1rem;
+  width: 300px;
+  max-width: 100%;
 }
 
 .logs-table {
@@ -36,16 +42,9 @@
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
 }
 
-/* .logs-table th,
-.logs-table td {
-  padding: 1rem;
-  border-bottom: 1px solid var(--border-color);
-} */
-
-
 .logs-table th,
 .logs-table td {
-  padding: 1rem 1.5rem; /* чуть больше справа и слева */
+  padding: 1rem 1.5rem;
   border-bottom: 1px solid var(--border-color);
   text-align: left;
   vertical-align: middle;
@@ -57,7 +56,7 @@
   font-weight: 600;
 }
 
-/* выравниваем IP и Timestamp по центру, для аккуратности */
+/* Выравнивание IP и Timestamp по центру */
 .logs-table th:nth-child(3),
 .logs-table td:nth-child(3),
 .logs-table th:nth-child(4),
@@ -65,11 +64,16 @@
   text-align: center;
 }
 
-.logs-table th {
-  background-color: #f3f0ff;
-  color: var(--text-dark);
-}
-
 .logs-table tr:hover {
   background-color: #f8f6ff;
+  transition: background 0.2s ease;
+}
+
+/* Стили для состояний */
+.loading-cell,
+.empty-cell {
+  text-align: center;
+  padding: 2rem;
+  color: #9ca3af;
+  font-style: italic;
 }

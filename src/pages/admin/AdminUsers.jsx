@@ -1,23 +1,19 @@
-// src/pages/admin/AdminUsers.jsx
 "use client"
 
 import { useEffect } from "react"
 import { useDispatch, useSelector } from "react-redux"
-import { fetchUsers, deleteUser, updateRole } from "../../redux/features/usersSlice"
+import { fetchUsers, deleteUser } from "../../redux/features/usersSlice"
 import "./AdminUsers.css"
+import { promoteUser } from "../../redux/features/usersSlice"
 
 const AdminUsers = () => {
   const dispatch = useDispatch()
-  const { users, loading } = useSelector((state) => state.users)
+  const { users, loading, error } = useSelector((state) => state.users)
+  const currentUser = useSelector((state) => state.auth.user)
 
   useEffect(() => {
     dispatch(fetchUsers())
   }, [dispatch])
-
-  const toggleRole = (u) => {
-    const newRole = u.role === "admin" ? "user" : "admin"
-    dispatch(updateRole({ id: u.id, role: newRole }))
-  }
 
   const handleDelete = (id) => {
     if (window.confirm("Are you sure you want to delete this user?")) {
@@ -25,9 +21,22 @@ const AdminUsers = () => {
     }
   }
 
+  const handlePromote = (id) => {
+    if (window.confirm("Promote this user to admin?")) {
+      dispatch(promoteUser(id))
+    }
+  }
+
+
+  const filteredUsers = users.filter((u) => u.id !== currentUser?.id)
+
+  if (loading) return <div className="loading">Loading users...</div>
+  if (error) return <div className="error">Error: {error}</div>
+
   return (
     <div className="admin-users-page">
       <h1>User Management</h1>
+
       <div className="admin-section">
         <table className="user-table">
           <thead>
@@ -40,22 +49,34 @@ const AdminUsers = () => {
             </tr>
           </thead>
           <tbody>
-            {loading ? (
-              <tr><td colSpan="5">Loading...</td></tr>
-            ) : users.length === 0 ? (
-              <tr><td colSpan="5">No users found</td></tr>
+            {filteredUsers.length === 0 ? (
+              <tr>
+                <td colSpan="5" className="empty-cell">No other users found</td>
+              </tr>
             ) : (
-              users.map((u) => (
+              filteredUsers.map((u) => (
                 <tr key={u.id}>
                   <td>{u.username}</td>
-                  <td>{u.email}</td>
-                  <td>{u.role}</td>
-                  <td>{new Date(u.createdAt).toLocaleString()}</td>
+                  <td>{u.email || "—"}</td>
                   <td>
-                    <button className="role-select" onClick={() => toggleRole(u)}>
-                      {u.role === "admin" ? "Demote" : "Promote"}
-                    </button>
-                    <button className="delete-button" onClick={() => handleDelete(u.id)}>
+                    <span className={`role-badge ${u.role}`}>
+                      {u.role}
+                    </span>
+                  </td>
+                  <td>{new Date(u.created_at).toLocaleString()}</td>
+                  <td>
+                    {u.role !== "admin" && (
+                      <button
+                        onClick={() => handlePromote(u.id)}
+                        className="promote-button"
+                      >
+                        Promote to Admin
+                      </button>
+                    )}
+                    <button
+                      onClick={() => handleDelete(u.id)}
+                      className="delete-button"
+                    >
                       Delete
                     </button>
                   </td>

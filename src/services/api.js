@@ -1,71 +1,103 @@
 import axios from "axios"
 
-const API_BASE_URL = "http://localhost:8080/api"
-const API_URL = "http://localhost:5000/api/admin" // замени на свой backend
-
 const api = axios.create({
-  baseURL: API_BASE_URL,
-  headers: {
-    "Content-Type": "application/json",
-  },
+  baseURL: "http://localhost:8080/api",
+  withCredentials: true, 
 })
 
-api.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem("token")
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`
-    }
-    return config
-  },
-  (error) => {
-    return Promise.reject(error)
-  },
-)
+export async function getCsrfToken() {
+  try {
+    const response = await api.get("/csrf-token", { withCredentials: true })
+    const token = response.data.csrfToken
+    localStorage.setItem("csrfToken", token)
+    api.defaults.headers.common["X-CSRF-Token"] = token
+    return token
+  } catch (err) {
+    console.error("Failed to get CSRF token:", err)
+    return null
+  }
+}
+
+api.interceptors.request.use((config) => {
+  const jwtToken = localStorage.getItem("token")
+  const csrfToken = localStorage.getItem("csrfToken")
+
+  if (csrfToken && ["post", "put", "delete"].includes(config.method?.toLowerCase())) {
+    config.headers["X-CSRF-Token"] = csrfToken
+  }
+  if (jwtToken) {
+    config.headers["Authorization"] = `Bearer ${jwtToken}`
+  }
+  return config
+})
 
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
-    console.error("API Error Details:", {
-      url: error.config?.url,
-      method: error.config?.method,
-      status: error.response?.status,
-      message: error.message,
-      data: error.response?.data,
-    })
-
-    if (error.response?.status === 401) {
-      localStorage.removeItem("token")
-      localStorage.removeItem("user")
-      window.location.href = "/login"
+  async (error) => {
+    if (error.response?.status === 403 && error.response?.data?.error?.includes("CSRF")) {
+      await getCsrfToken()
+      return api(error.config) 
     }
     return Promise.reject(error)
-  },
+  }
 )
 
+// AUTH API
+export const authAPI = {
+  register: async (data) => {
+    await getCsrfToken()
+    return api.post("/auth/register", data)
+  },
+  login: async (data) => {
+    await getCsrfToken()
+    const resp = await api.post("/auth/login", data)
+
+    const token = resp.data?.token || resp.data?.accessToken || resp.data?.data?.token
+    if (token) {
+      localStorage.setItem("token", token)
+      api.defaults.headers.common["Authorization"] = `Bearer ${token}`
+    }
+    return resp
+  },
+  logout: async () => {
+    localStorage.removeItem("token")
+    try {
+      return await api.post("/auth/logout")
+    } finally {
+      delete api.defaults.headers.common["Authorization"]
+    }
+  },
+  me: () => api.get("/auth/me"),
+}
+
+// HABIT API
 export const habitAPI = {
   getAll: () => api.get("/habits"),
   getById: (id) => api.get(`/habits/${id}`),
   create: (habit) => api.post("/habits", habit),
   update: (id, habit) => api.put(`/habits/${id}`, habit),
   delete: (id) => api.delete(`/habits/${id}`),
-  markCompleted: (habitId, date) =>
-    api.post(`/habits/${habitId}/complete`, {
-      date: date || new Date().toISOString(),
-    }),
+  markCompleted: (id, date) => api.post(`/habits/${id}/complete`, { date }),
 }
 
-export const authAPI = {
-  login: (username, password) => api.post("/auth/login", { username, password }),
-  register: (userData) => api.post("/auth/register", userData),
-}
-
+// ADMIN API 
 export const adminAPI = {
-  getUsers: () => axios.get(`${API_URL}/users`),
-  updateUserRole: (userId, role) => axios.put(`${API_URL}/users/${userId}`, { role }),
-  deleteUser: (userId) => axios.delete(`${API_URL}/users/${userId}`),
-  getLogs: () => axios.get(`${API_URL}/logs`),
-  filterLogs: (filters) => axios.post(`${API_URL}/logs/filter`, filters),
+  getAllUsers: () => api.get("/admin/users"),
+  getUserById: (id) => api.get(`/admin/users/${id}`),
+  createUser: (userData) => api.post("/admin/users", userData),
+  updateUser: (id, userData) => api.put(`/admin/users/${id}`, userData),
+  promoteUser: (id) => api.post(`/admin/promote/${id}`),
+  deleteUser: (id) => api.delete(`/admin/users/${id}`),
+  getLogs: () => api.get("/admin/logs"),
+}
+
+// LOG API
+export const logAPI = {
+  create: (logData) => api.post("/logs", logData),
+}
+
+export async function initializeCsrf() {
+  await getCsrfToken()
 }
 
 export default api

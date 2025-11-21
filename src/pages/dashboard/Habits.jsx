@@ -1,12 +1,11 @@
-import React from 'react';
-import HabitList from '../../components/Habit/HabitList';
+import HabitList from "../../components/Habit/HabitList"
 
 const Habits = () => {
   return (
-    <div className="habits-page">
+    <div>
       <HabitList />
     </div>
-  );
-};
+  )
+}
 
-export default Habits;
+export default Habits

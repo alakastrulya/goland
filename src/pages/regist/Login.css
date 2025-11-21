@@ -1,3 +1,7 @@
+label {
+  color: aliceblue;
+}
+
 .login-page {
   min-height: 100vh;
   display: flex;
@@ -17,7 +21,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: #2316f152;
+  background: rgba(35, 22, 241, 0.32);
   backdrop-filter: blur(1px);
   z-index: 1;
 }
@@ -26,7 +30,7 @@
   position: relative;
   z-index: 2;
   background: rgba(88, 86, 214, 0.95);
-  padding: 2rem;
+  padding: 2.5rem;
   border-radius: 12px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
   backdrop-filter: blur(10px);
@@ -38,24 +42,51 @@
   color: white;
   margin-bottom: 1.5rem;
   font-size: 2rem;
+  text-align: center;
+}
+
+.login-modal .form-group {
+  margin-bottom: 1.2rem;
+}
+
+.login-modal label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: aliceblue;
+  font-size: 0.95rem;
 }
 
 .login-modal input {
   width: 100%;
   padding: 0.75rem;
-  margin-bottom: 1rem;
   border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.1);
   color: white;
-  font-size: 1rem;
+  font-size: 0.9rem;
+  transition: all 0.3s;
+}
+
+.login-modal input:focus {
+  outline: none;
+  border-color: rgba(139, 137, 255, 0.8);
+  background: rgba(255, 255, 255, 0.15);
 }
 
 .login-modal input::placeholder {
   color: rgba(255, 255, 255, 0.6);
 }
 
-.login-modal button {
+.login-modal .error-message {
+  color: #ff6b6b;
+  background: rgba(255, 107, 107, 0.1);
+  padding: 0.75rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.login-modal button[type="submit"] {
   width: 100%;
   padding: 0.75rem;
   background: rgba(139, 137, 255, 0.8);
@@ -63,19 +94,29 @@
   border: none;
   border-radius: 8px;
   font-size: 1rem;
+  font-weight: 600;
   cursor: pointer;
   transition: background-color 0.3s;
+  margin-top: 0.5rem;
 }
 
-.login-modal button:hover {
+.login-modal button[type="submit"]:hover {
   background: rgba(139, 137, 255, 1);
 }
 
-.login-modal a {
-  color: rgba(173, 216, 230, 1);
-  text-decoration: none;
+.login-modal .register-link {
+  text-align: center;
+  margin-top: 1.5rem;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.9rem;
 }
 
-.login-modal a:hover {
+.login-modal .register-link a {
+  color: rgba(173, 216, 230, 1);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.login-modal .register-link a:hover {
   text-decoration: underline;
 }
